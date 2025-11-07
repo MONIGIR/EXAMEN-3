@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+<title>Formulario</title>
+</head>
+<body>
+<div class="container">
+  <div class="title">Registro</div>
+  <form id="form" novalidate>
+    <div class="form-group">
+      <span>Nombre</span>
+      <input id="nombre" type="text" placeholder="Ingrese nombre" required>
+      <small>Por favor ingrese nombre</small>
+    </div>
+    <div class="form-group">
+      <span>Apellidos</span>
+      <input id="apellidos" type="text" placeholder="Ingrese apellidos" required>
+      <small>Por favor ingrese apellidos</small>
+    </div>
+    <div class="form-group">
+      <span>Teléfono (xxx xx xx xx)</span>
+      <input id="telefono" type="text" placeholder="123 45 67 89" maxlength="12" pattern="^\d{3}\s\d{2}\s\d{2}\s\d{2}$" required>
+      <small>Formato: 123 45 67 89</small>
+    </div>
+    <div class="form-group">
+      <span>Password (mínimo 8 caracteres)</span>
+      <input id="password" type="password" placeholder="Ingrese contraseña" minlength="8" required>
+      <small>La contraseña debe tener al menos 8 caracteres</small>
+    </div>
+    <div class="form-group wide">
+      <span>Áreas de interés</span>
+      <label><input type="checkbox" name="interes" value="programacion"> Programación</label>
+      <label><input type="checkbox" name="interes" value="diseno"> Diseño</label>
+      <label><input type="checkbox" name="interes" value="ciencias"> Ciencias</label>
+      <input id="interesHidden" type="text" style="display:none" required>
+      <small>Seleccione al menos un área de interés</small>
+    </div>
+    <div class="form-group">
+      <span>Fecha de nacimiento</span>
+      <input id="nacimiento" type="date" required>
+      <small>Seleccione su fecha de nacimiento</small>
+    </div>
+    <div class="form-group wide">
+      <label><input id="acepto" type="checkbox" required> Acepto los términos de protección de datos</label>
+      <small>Debe aceptar los términos</small>
+    </div>
+    <div class="button">
+      <input type="submit" value="Agregar">
+    </div>
+
+    <div id="libros" class="hidden">
+      <div class="form-group wide">
+        <span><strong>Pedidos de libros</strong></span>
+      </div>
+      <div class="form-group">
+        <span>Libro</span>
+        <select id="libro" required>
+          <option value="" selected disabled>Selecciona un libro</option>
+          <option value="El Quijote">El Quijote</option>
+          <option value="Cien años de soledad">Cien años de soledad</option>
+          <option value="1984">1984</option>
+          <option value="Clean Code">Clean Code</option>
+        </select>
+        <small>Seleccione un libro</small>
+      </div>
+      <div class="form-group">
+        <span>Precio</span>
+        <input id="precio" type="text" placeholder="0.00" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$" required>
+        <small>Formato: 0.00 (máx. 2 decimales)</small>
+      </div>
+      <div class="form-group">
+        <span>IVA</span>
+        <select id="iva">
+          <option value="0.10">Reducido (10%)</option>
+          <option value="0.21" selected>Normal (21%)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <span>Resultado</span>
+        <input id="resultado" type="text" placeholder="$0.00" readonly>
+      </div>
+      <div class="button">
+        <input id="agregarLibro" type="button" value="Agregar a la lista">
+      </div>
+      <div class="button">
+        <input id="calcular" type="button" value="Calcular">
+      </div>
+      <div class="form-group wide">
+        <table id="tabla">
+          <thead>
+            <tr><th>Nombre del libro</th><th>Precio</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const f=document.getElementById("form");
+function vInteres(){
+  const c=[...document.querySelectorAll('input[name="interes"]')].some(x=>x.checked);
+  document.getElementById("interesHidden").setCustomValidity(c?"":"req");
+}
+document.querySelectorAll('input[name="interes"]').forEach(x=>x.addEventListener("change",vInteres));
+f.addEventListener("submit",e=>{
+  vInteres();
+  if(!f.checkValidity()){
+    e.preventDefault();
+    f.classList.add("was-validated");
+    return;
+  }
+  e.preventDefault();
+  document.getElementById("libros").classList.remove("hidden");
+});
+
+const pedidos=[];
+const libro=document.getElementById("libro");
+const precio=document.getElementById("precio");
+const iva=document.getElementById("iva");
+const res=document.getElementById("resultado");
+const cuerpo=document.querySelector("#tabla tbody");
+document.getElementById("agregarLibro").addEventListener("click",()=>{
+  if(!libro.value||!precio.checkValidity()){alert("Completa libro y precio válido.");return;}
+  const p=parseFloat(precio.value);
+  pedidos.push({n:libro.value,p});
+  cuerpo.innerHTML="";
+  pedidos.forEach(x=>{
+    const tr=document.createElement("tr");
+    const a=document.createElement("td");
+    const b=document.createElement("td");
+    a.textContent=x.n;
+    b.textContent="$"+x.p.toFixed(2);
+    tr.appendChild(a);tr.appendChild(b);cuerpo.appendChild(tr);
+  });
+  libro.selectedIndex=0;precio.value="";
+});
+document.getElementById("calcular").addEventListener("click",()=>{
+  if(!pedidos.length){alert("Agrega al menos un libro.");return;}
+  const s=pedidos.reduce((t,x)=>t+x.p,0);
+  const t=s*(1+parseFloat(iva.value));
+  res.value="$"+t.toFixed(2);
+});
+</script>
+</body>
+</html>
